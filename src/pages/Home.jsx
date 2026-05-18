@@ -22,6 +22,7 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
   const selectedLevel = level || 'Choose level';
   const vocabCount = level ? VOCAB_BY_LEVEL[level]?.length ?? 0 : 0;
   const kanjiCount = level ? KANJI_BY_LEVEL[level]?.length ?? 0 : 0;
+  const levelOptions = JLPT_LEVELS.slice().reverse();
 
   return (
     <div className="animate-fade-up">
@@ -35,61 +36,88 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
         </p>
       </header>
 
-      <section className="px-[var(--pad-x)] pt-3">
-        <div className={`${CX.cardGlow} flex items-center gap-4`}>
-          <ProgressRing size={90} stroke={9} value={dailyReviewedCards} max={dailyReviewGoal}>
-            <div className="text-center leading-none">
-              <div className="font-display font-bold text-[24px]">{dailyReviewedCards}</div>
-              <div className="text-[10px] text-chalk-dim mt-1 tracking-widest">CARDS</div>
-            </div>
-          </ProgressRing>
-
-          <div className="flex-1 min-w-0">
-            <div className={`${CX.eyebrow} text-accent mb-1.5`}>TODAY</div>
-            <div className="text-[18px] font-semibold mb-1 leading-tight">
-              {selectedLevel} vocabulary review
-            </div>
-            <div className="text-[13px] text-chalk-mute mb-3 leading-snug">
-              {level ? reviewSummary : 'Pick your JLPT goal first so your review deck matches your level.'}
-            </div>
-            <button onClick={onStartStudy} disabled={!level}
-              className={`${CX.btnBase} ${CX.btnPrimary} h-11 px-4 text-sm w-full ${!level ? 'opacity-40 saturate-50 cursor-not-allowed' : ''}`}>
-              Start learning
-              <Icon name="arrow" size={16} strokeWidth={2.2}/>
-            </button>
-          </div>
-        </div>
-      </section>
-
       {!level && (
-        <section className="px-[var(--pad-x)] pt-4">
-          <div className={`${CX.card} px-4 py-3.5`}>
-            <div className={`${CX.eyebrow} mb-2.5`}>What are you studying for?</div>
-            <div className="grid grid-cols-1 gap-2">
-              {JLPT_LEVELS.slice().reverse().map((item) => (
-                <button key={item.id} onClick={() => setLevel(item.id)}
-                  className="w-full text-left px-3.5 py-3 rounded-xl bg-surface-2 border-[0.5px] border-border-1 flex items-center gap-3 text-chalk active:scale-[0.99] transition">
-                  <span className={`w-11 h-11 rounded-xl flex items-center justify-center font-mono font-bold tag-${item.id.toLowerCase()}`}>
-                    {item.id}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-[14px] font-semibold">{item.description}</span>
-                    <span className="block text-[12px] text-chalk-mute mt-0.5">
-                      {LEVEL_CURRICULUM[item.id].audience}
+        <>
+          <section className="px-[var(--pad-x)] pt-3">
+            <div className={`${CX.cardGlow} px-4 py-4`}>
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-accent text-ink-1 flex items-center justify-center flex-shrink-0 font-mono font-bold text-lg">
+                  1
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className={`${CX.eyebrow} text-accent mb-1.5`}>Required first step</div>
+                  <h2 className="m-0 text-[21px] leading-tight font-semibold">
+                    Choose your JLPT level to begin.
+                  </h2>
+                  <p className="mt-2 text-[13px] leading-relaxed text-chalk-mute">
+                    This picks the right vocabulary deck, kanji list, and daily review plan.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-2">
+                {levelOptions.map((item) => (
+                  <button key={item.id} onClick={() => setLevel(item.id)}
+                    className="w-full text-left px-3.5 py-3.5 rounded-xl bg-ink-1/70 border-[1.5px] border-border-2 flex items-center gap-3 text-chalk active:scale-[0.99] transition">
+                    <span className={`w-12 h-12 rounded-xl flex items-center justify-center font-mono font-bold text-base tag-${item.id.toLowerCase()}`}>
+                      {item.id}
                     </span>
-                  </span>
-                </button>
-              ))}
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[15px] font-semibold">{item.description}</span>
+                      <span className="block text-[12px] text-chalk-mute mt-0.5 leading-snug">
+                        {LEVEL_CURRICULUM[item.id].audience}
+                      </span>
+                    </span>
+                    <Icon name="chevron" size={16} stroke="rgb(242 244 250 / 0.50)"/>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section className="px-[var(--pad-x)] pt-3">
+            <div className="px-4 py-3 rounded-xl bg-surface-1 border-[0.5px] border-border-1 text-[13px] text-chalk-mute leading-relaxed">
+              After you choose a level, your daily review plan and Start learning button will appear.
+            </div>
+          </section>
+
+          <div className="h-6"/>
+        </>
       )}
 
-      <section className="px-[var(--pad-x)] pt-3 grid grid-cols-3 gap-2">
-        <Stat label="Level" value={level || '--'}/>
-        <Stat label="Words" value={level ? vocabCount : '--'}/>
-        <Stat label="Kanji" value={level ? kanjiCount : '--'}/>
-      </section>
+      {level && (
+        <>
+          <section className="px-[var(--pad-x)] pt-3">
+            <div className={`${CX.cardGlow} flex items-center gap-4`}>
+              <ProgressRing size={90} stroke={9} value={dailyReviewedCards} max={dailyReviewGoal}>
+                <div className="text-center leading-none">
+                  <div className="font-display font-bold text-[24px]">{dailyReviewedCards}</div>
+                  <div className="text-[10px] text-chalk-dim mt-1 tracking-widest">CARDS</div>
+                </div>
+              </ProgressRing>
+
+              <div className="flex-1 min-w-0">
+                <div className={`${CX.eyebrow} text-accent mb-1.5`}>TODAY</div>
+                <div className="text-[18px] font-semibold mb-1 leading-tight">
+                  {selectedLevel} vocabulary review
+                </div>
+                <div className="text-[13px] text-chalk-mute mb-3 leading-snug">
+                  {reviewSummary}
+                </div>
+                <button onClick={onStartStudy}
+                  className={`${CX.btnBase} ${CX.btnPrimary} h-11 px-4 text-sm w-full`}>
+                  Start learning
+                  <Icon name="arrow" size={16} strokeWidth={2.2}/>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="px-[var(--pad-x)] pt-3 grid grid-cols-3 gap-2">
+            <Stat label="Level" value={level}/>
+            <Stat label="Words" value={vocabCount}/>
+            <Stat label="Kanji" value={kanjiCount}/>
+          </section>
 
       <section className="px-[var(--pad-x)] pt-4">
         <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Practice</div>
@@ -97,9 +125,8 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
           <ActionRow
             icon="cards"
             title="Review vocabulary"
-            sub={level ? `${vocabCount} words available for ${level}` : 'Choose your JLPT goal first'}
+            sub={`${vocabCount} words available for ${level}`}
             onClick={onStartStudy}
-            disabled={!level}
           />
           <ActionRow
             icon="brush"
@@ -137,6 +164,8 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
       </section>
 
       <div className="h-6"/>
+        </>
+      )}
     </div>
   );
 }
