@@ -34,9 +34,9 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
       </div>
 
       {/* Card */}
-      <div className="flex-1 px-[var(--pad-x)] pt-1">
+      <div className="px-[var(--pad-x)] pt-1">
         <div key={enterKey} className="animate-fade-up">
-          <div className="flip-scene relative w-full aspect-[3/4] max-h-[560px] cursor-pointer transition"
+          <div className="flip-scene relative w-full aspect-[5/6] max-h-[430px] cursor-pointer transition"
                onClick={() => {
                  if (!flipped) setFlipped(true);
                }}
@@ -56,7 +56,7 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
                 <div className="flex-1 flex flex-col items-center justify-center gap-2">
                   <div className="font-display font-medium leading-none text-chalk"
                        style={{
-                         fontSize: card.kanji.length > 2 ? 86 : 104,
+                         fontSize: card.kanji.length > 2 ? 70 : 88,
                          letterSpacing: '0.02em',
                          textShadow: '0 4px 30px rgba(0,229,255,0.15)',
                        }}>
@@ -74,7 +74,7 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
                 <CardCornerMotif color="rgb(var(--accent-rgb) / 0.2)"/>
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-[32px] leading-none">{card.kanji}</span>
+                    <span className="font-display text-[28px] leading-none">{card.kanji}</span>
                     <span className="font-jp text-sm text-chalk-mute">{card.kana}</span>
                   </div>
                   <button onClick={(e) => e.stopPropagation()}
@@ -82,22 +82,22 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
                     <Icon name="speaker" size={18} stroke="#38BDF8"/>
                   </button>
                 </div>
-                <div className="flex-1 flex flex-col justify-center gap-[18px]">
+                <div className="flex-1 flex flex-col justify-center gap-3">
                   <div>
                     <div className={`${CX.eyebrow} mb-2`}>MEANING</div>
-                    <div className="font-display text-[34px] font-medium tracking-tight leading-tight text-accent">
+                    <div className="font-display text-[28px] font-medium tracking-tight leading-tight text-accent">
                       {card.meaning}
                     </div>
                     <div className="font-mono text-xs text-chalk-dim mt-1 tracking-wide">
                       /{card.romaji}/
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border-[0.5px] border-border-1">
+                  <div className="p-3 rounded-xl bg-white/[0.04] border-[0.5px] border-border-1">
                     <div className={`${CX.eyebrow} mb-1.5 !text-neon-cyan`}>EXAMPLE</div>
-                    <div className="font-jp text-[16px] leading-relaxed mb-1.5">
+                    <div className="font-jp text-[14px] leading-relaxed mb-1">
                       {highlightInSentence(card.example, card.kanji)}
                     </div>
-                    <div className="text-xs text-chalk-mute leading-snug">{card.exampleEn}</div>
+                    <div className="text-[11px] text-chalk-mute leading-snug">{card.exampleEn}</div>
                   </div>
                 </div>
                 <div className="flex justify-between items-center">
@@ -116,14 +116,14 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
       </div>
 
       {/* Continue action */}
-      <div className="px-[var(--pad-x)] pt-5">
+      <div className="px-[var(--pad-x)] pt-3">
         <button onClick={handleNext} disabled={!flipped || exiting}
           className={`${CX.btnBase} ${CX.btnPrimary} w-full ${!flipped || exiting ? 'opacity-40 saturate-50 cursor-not-allowed' : ''}`}>
           Next card
           <Icon name="arrow" size={16} stroke="#0A0C18" strokeWidth={2.4}/>
         </button>
       </div>
-      <div className="text-center text-[11px] text-chalk-faint tracking-widest uppercase font-semibold pt-2.5 pb-3.5">
+      <div className="text-center text-[11px] text-chalk-faint tracking-widest uppercase font-semibold pt-2 pb-3">
         {flipped ? "Next card updates today's progress" : 'Tap the card to reveal the answer'}
       </div>
     </div>
@@ -132,7 +132,7 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
 
 function FlipFace({ back = false, children }) {
   return (
-    <div className={`flip-face absolute inset-0 rounded-[20px] overflow-hidden flex flex-col p-[24px] border-[0.5px] border-border-2 ${back ? 'flip-back' : ''}`}
+    <div className={`flip-face absolute inset-0 rounded-[18px] overflow-hidden flex flex-col p-5 border-[0.5px] border-border-2 ${back ? 'flip-back' : ''}`}
          style={{
            background: 'radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.045), transparent 70%), linear-gradient(180deg, #182033 0%, #0F1424 100%)',
            boxShadow:  '0 24px 48px -22px rgba(0,0,0,0.62), inset 0 0.5px 0 rgba(255,255,255,0.08)',
