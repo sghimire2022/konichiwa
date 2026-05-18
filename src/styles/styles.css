@@ -1,0 +1,71 @@
+@import './variables.css';
+
+/*
+ * Konichiwa — only what Tailwind can't do cleanly.
+ * Everything visual lives in Tailwind utilities + the theme in index.html.
+ * This file keeps:
+ *  - motif layers (grid + decorative kana)
+ *  - 3D flashcard flip (backface-visibility + preserve-3d)
+ *  - level-tag color combos
+ *  - scrollbar hide
+ *  - eyebrow utility class
+ */
+
+/* ─── Motif layers ────────────────────────────────────────── */
+.motif-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
+          mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
+}
+.motif-intensity-light  .motif-grid { opacity: 0.35; }
+.motif-intensity-medium .motif-grid { opacity: 0.70; }
+.motif-intensity-heavy  .motif-grid { opacity: 1.00; }
+
+.motif-kana {
+  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+  color: rgba(255,255,255,0.025);
+  font-weight: 500;
+}
+.motif-intensity-light  .motif-kana { display: none; }
+.motif-intensity-medium .motif-kana { opacity: 0.7;  font-size: 220px; }
+.motif-intensity-heavy  .motif-kana { opacity: 1.4;  font-size: 280px; }
+
+/* ─── 3D flashcard flip ───────────────────────────────────── */
+.flip-scene { perspective: 1200px; }
+.flip-card {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.2,.7,.2,1);
+}
+.flip-card.is-flipped { transform: rotateY(180deg); }
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face.flip-back { transform: rotateY(180deg); }
+
+/* ─── Scrollbar hide ──────────────────────────────────────── */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─── Level tag color combos ─────────────────────────────── */
+.tag-n1 { color: #FFB8BE; border-color: rgb(255 77 94 / 0.4);  background: rgb(255 77 94 / 0.10); }
+.tag-n2 { color: #FFD18A; border-color: rgb(255 166 61 / 0.4); background: rgb(255 166 61 / 0.10); }
+.tag-n3 { color: #FFF1A6; border-color: rgb(255 233 64 / 0.45);background: rgb(255 233 64 / 0.08); }
+.tag-n4 { color: #7CF0FF; border-color: rgb(0 229 255 / 0.4);  background: rgb(0 229 255 / 0.10); }
+.tag-n5 { color: #BAFADD; border-color: rgb(31 228 156 / 0.4); background: rgb(31 228 156 / 0.10); }
+
+/* ─── Eyebrow utility ────────────────────────────────────── */
+.kw-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(242 244 250 / 0.38);
+}
+
+/* Stop overscroll bounce */
+html, body { overscroll-behavior: none; }

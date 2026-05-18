@@ -1,0 +1,14 @@
+/* CSS custom properties — single source of truth for Konichiwa's design tokens */
+
+:root {
+  /* Accent (RGB triple so Tailwind's <alpha-value> works in arbitrary opacities) */
+  --accent-rgb: 255 46 110;
+
+  /* Density-driven spacing */
+  --pad-x: 18px;
+  --pad-y: 16px;
+  --gap:   14px;
+}
+
+.density-compact { --pad-x: 14px; --pad-y: 12px; --gap: 10px; }
+.density-comfy   { --pad-x: 22px; --pad-y: 20px; --gap: 18px; }
