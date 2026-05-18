@@ -26,12 +26,21 @@ export default function Kanji({ level }) {
       />
 
       <div className="px-[var(--pad-x)] pb-3">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center justify-between mb-2 px-1">
+          <div className={CX.eyebrow}>Choose a kanji</div>
+          <div className="flex items-center gap-1.5 text-chalk-dim">
+            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-35"/>
+            <span className="w-5 h-1.5 rounded-full bg-current opacity-70"/>
+            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-35"/>
+          </div>
+        </div>
+        <div className="relative -mx-[var(--pad-x)] px-[var(--pad-x)] overflow-hidden">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pr-10 snap-x snap-mandatory">
           {deck.map((item, i) => {
             const active = i === idx;
             return (
               <button key={`${item.char}-${i}`} onClick={() => setIdx(i)}
-                className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-display text-[27px] transition ${
+                className={`snap-start flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-display text-[27px] transition ${
                   active
                     ? 'border-[1.5px] border-accent bg-accent/[0.16] text-accent'
                     : 'border-[0.5px] border-border-1 bg-surface-1 text-chalk'
@@ -40,14 +49,20 @@ export default function Kanji({ level }) {
               </button>
             );
           })}
+          </div>
+          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-ink-1 to-transparent"/>
         </div>
       </div>
 
       <div className="px-[var(--pad-x)]">
         <div className={`${CX.cardGlow} text-center`}>
           <div className={`inline-flex mb-3 ${CX.tag} tag-${current.level.toLowerCase()}`}>{current.level}</div>
-          <div className="font-display text-[88px] leading-none text-chalk">{current.char}</div>
-          <div className="mt-3 text-[20px] font-semibold">{current.meaning}</div>
+          <div className="font-display text-[76px] leading-none text-chalk">{current.char}</div>
+          <div className="mt-2 text-[19px] font-semibold">{current.meaning}</div>
+          <button onClick={goNext} className={`${CX.btnBase} ${CX.btnPrimary} w-full h-11 text-sm mt-4`}>
+            Next kanji
+            <Icon name="arrow" size={16} stroke="#0A0C18" strokeWidth={2.4}/>
+          </button>
         </div>
       </div>
 
@@ -81,13 +96,6 @@ export default function Kanji({ level }) {
         </div>
       </div>
 
-      <div className="px-[var(--pad-x)] pt-4">
-        <button onClick={goNext} className={`${CX.btnBase} ${CX.btnPrimary} w-full`}>
-          Next kanji
-          <Icon name="arrow" size={16} stroke="#0A0C18" strokeWidth={2.4}/>
-        </button>
-      </div>
-
       <div className="h-6"/>
     </div>
   );
@@ -109,7 +117,7 @@ function StrokePractice({ char, strokes }) {
   const hasStrokeData = strokes.length > 0;
 
   return (
-    <div className={CX.card}>
+    <div className={`${CX.card} px-4 py-3.5`}>
       <div className="flex items-center justify-between gap-3 mb-3">
         <div>
           <div className={CX.eyebrow}>Stroke Practice</div>
@@ -120,10 +128,10 @@ function StrokePractice({ char, strokes }) {
         {hasStrokeData && <span className={CX.tag}>{strokes.length} strokes</span>}
       </div>
 
-      <div className="relative w-full aspect-square rounded-xl overflow-hidden border-[0.5px] border-border-2"
+      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border-[0.5px] border-border-2"
            style={{ background: 'linear-gradient(180deg, #182033 0%, #0F1424 100%)' }}>
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none font-display font-medium leading-none"
-             style={{ color: hasStrokeData ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.08)', fontSize: 220 }}>
+             style={{ color: hasStrokeData ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.08)', fontSize: 170 }}>
           {char}
         </div>
 
