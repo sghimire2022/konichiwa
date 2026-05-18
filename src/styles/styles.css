@@ -1,22 +1,19 @@
 @import './variables.css';
 
 /*
- * Konichiwa — only what Tailwind can't do cleanly.
- * Everything visual lives in Tailwind utilities + the theme in index.html.
- * This file keeps:
- *  - motif layers (grid + decorative kana)
- *  - 3D flashcard flip (backface-visibility + preserve-3d)
- *  - level-tag color combos
- *  - scrollbar hide
- *  - eyebrow utility class
+ * Production shell helpers:
+ *  - subtle background motif
+ *  - 3D flashcard flip
+ *  - level tags
+ *  - scrollbar and mobile tap handling
  */
 
 /* ─── Motif layers ────────────────────────────────────────── */
 .motif-grid {
   background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 32px 32px;
   -webkit-mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
           mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
 }
@@ -67,5 +64,9 @@
   color: rgb(242 244 250 / 0.38);
 }
 
-/* Stop overscroll bounce */
-html, body { overscroll-behavior: none; }
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a { touch-action: manipulation; }

@@ -1,28 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon, ScreenHeader, CX } from '@/components/ui/Shared';
-import { KANJI, STROKE_LIB } from '@/data/kanji';
+import { KANJI, KANJI_BY_LEVEL, STROKE_LIB } from '@/data/kanji';
 import { useKanji } from '@/hooks/useKanji';
 
-export default function Kanji() {
+export default function Kanji({ level }) {
   const [idx, setIdx] = useState(0);
-  const k       = KANJI[idx];
+  const deck = useMemo(() => {
+    return level && KANJI_BY_LEVEL[level]?.length ? KANJI_BY_LEVEL[level] : KANJI;
+  }, [level]);
+  const k       = deck[idx] || deck[0];
   const strokes = STROKE_LIB[k.char] || [];
+
+  useEffect(() => {
+    setIdx(0);
+  }, [level]);
 
   return (
     <div className="animate-fade-up pt-1.5">
       <ScreenHeader
-        eyebrow="DAILY DRILL · KANJI"
+        eyebrow={`${level || 'ALL'} · KANJI`}
         title="Stroke order"
         action={<span className={CX.pillNeon}><Icon name="sparkle" size={12}/>{strokes.length} strokes</span>}
       />
 
       {/* Carousel chips */}
       <div className="px-[var(--pad-x)] pb-3.5 flex gap-2 overflow-x-auto no-scrollbar">
-        {KANJI.map((it, i) => {
+        {deck.map((it, i) => {
           const on = i === idx;
           return (
             <button key={i} onClick={() => setIdx(i)}
-              className={`flex-shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center font-display text-[30px] text-chalk cursor-pointer transition ${
+              className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center font-display text-[30px] text-chalk cursor-pointer transition ${
                 on
                   ? 'border-[1.5px] border-accent bg-[linear-gradient(135deg,rgb(var(--accent-rgb)/0.18),rgb(255_255_255/0.04))] shadow-[0_0_16px_rgb(var(--accent-rgb)/0.45)]'
                   : 'border-[0.5px] border-border-1 bg-surface-1'
@@ -31,7 +38,7 @@ export default function Kanji() {
             </button>
           );
         })}
-        <button className="flex-shrink-0 w-14 h-14 rounded-2xl border-[0.5px] border-dashed border-border-2 bg-transparent text-chalk-dim text-2xl cursor-pointer">
+        <button className="flex-shrink-0 w-14 h-14 rounded-xl border-[0.5px] border-dashed border-border-2 bg-transparent text-chalk-dim text-2xl cursor-pointer">
           ＋
         </button>
       </div>
@@ -84,7 +91,7 @@ export default function Kanji() {
                 <div className="text-[14px] mt-0.5">{c.m}</div>
               </div>
               <button className="w-8 h-8 rounded-lg bg-neon-cyan/[0.10] border-[0.5px] border-neon-cyan/30 text-neon-cyan cursor-pointer flex items-center justify-center">
-                <Icon name="speaker" size={16} stroke="#00E5FF"/>
+                <Icon name="speaker" size={16} stroke="#38BDF8"/>
               </button>
             </div>
           ))}
@@ -102,8 +109,8 @@ function StrokeCanvas({ char, strokes }) {
 
   return (
     <div>
-      <div className="relative w-full aspect-square rounded-2xl overflow-hidden border-[0.5px] border-border-2"
-           style={{ background: 'radial-gradient(60% 50% at 50% 50%, rgba(0, 229, 255, 0.08), transparent 70%), linear-gradient(180deg, #0F1330 0%, #0A0C1F 100%)' }}>
+      <div className="relative w-full aspect-square rounded-xl overflow-hidden border-[0.5px] border-border-2"
+           style={{ background: 'radial-gradient(60% 50% at 50% 50%, rgba(56, 189, 248, 0.08), transparent 70%), linear-gradient(180deg, #182033 0%, #0F1424 100%)' }}>
         {/* Decorative giant kana */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none font-display font-medium leading-none"
              style={{ color: 'rgba(255,255,255,0.025)', fontSize: 240 }}>
@@ -117,7 +124,7 @@ function StrokeCanvas({ char, strokes }) {
              className={`w-full h-full block ${traceMode ? 'cursor-crosshair' : ''}`}>
           <defs>
             <linearGradient id="strokeGrad" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stopColor="#00E5FF"/>
+              <stop offset="0" stopColor="#38BDF8"/>
               <stop offset="1" stopColor="rgb(var(--accent-rgb))"/>
             </linearGradient>
             <filter id="strokeGlow" x="-50%" y="-50%" width="200%" height="200%">

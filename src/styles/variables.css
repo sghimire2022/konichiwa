@@ -2,7 +2,7 @@
 
 :root {
   /* Accent (RGB triple so Tailwind's <alpha-value> works in arbitrary opacities) */
-  --accent-rgb: 255 46 110;
+  --accent-rgb: 233 75 95;
 
   /* Density-driven spacing */
   --pad-x: 18px;

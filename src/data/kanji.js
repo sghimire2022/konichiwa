@@ -1,8 +1,8 @@
 // ─── Kanji data ───────────────────────────────────────────────────────────────
 // Each entry: char, meaning, level, strokes count, onyomi[], kunyomi[], compounds[]
 // STROKE_LIB maps char → ordered SVG path strings (illustrative, 100×100 box).
-// Kanji without stroke paths still show full dictionary data; the canvas just
-// shows empty strokes which is acceptable for the current MVP scope.
+// Kanji without stroke paths still show full dictionary data; the canvas shows
+// readings and compounds while stroke data is added.
 
 export const KANJI = [
   // ── N5 ─────────────────────────────────────────────────────────────────────
@@ -133,6 +133,52 @@ export const KANJI = [
       { w: '茶道', k: 'さどう',     m: 'tea ceremony' },
     ],
   },
+  // ── N3 ─────────────────────────────────────────────────────────────────────
+  {
+    char: '業', meaning: 'work, business, industry', level: 'N3', strokes: 13,
+    onyomi: ['ギョウ', 'ゴウ'], kunyomi: ['わざ'],
+    compounds: [
+      { w: '授業', k: 'じゅぎょう', m: 'class, lesson' },
+      { w: '卒業', k: 'そつぎょう', m: 'graduation' },
+      { w: '産業', k: 'さんぎょう', m: 'industry' },
+    ],
+  },
+  {
+    char: '感', meaning: 'feeling, sense', level: 'N3', strokes: 13,
+    onyomi: ['カン'], kunyomi: [],
+    compounds: [
+      { w: '感謝', k: 'かんしゃ', m: 'gratitude' },
+      { w: '感じる', k: 'かんじる', m: 'to feel' },
+      { w: '感動', k: 'かんどう', m: 'deep emotion' },
+    ],
+  },
+  {
+    char: '情', meaning: 'feeling, condition, information', level: 'N3', strokes: 11,
+    onyomi: ['ジョウ', 'セイ'], kunyomi: ['なさ-け'],
+    compounds: [
+      { w: '情報', k: 'じょうほう', m: 'information' },
+      { w: '表情', k: 'ひょうじょう', m: 'facial expression' },
+      { w: '友情', k: 'ゆうじょう', m: 'friendship' },
+    ],
+  },
+  {
+    char: '関', meaning: 'barrier, connection, related', level: 'N3', strokes: 14,
+    onyomi: ['カン'], kunyomi: ['せき'],
+    compounds: [
+      { w: '関係', k: 'かんけい', m: 'relationship' },
+      { w: '関心', k: 'かんしん', m: 'interest' },
+      { w: '機関', k: 'きかん', m: 'institution' },
+    ],
+  },
+  {
+    char: '題', meaning: 'topic, subject, problem', level: 'N3', strokes: 18,
+    onyomi: ['ダイ'], kunyomi: [],
+    compounds: [
+      { w: '問題', k: 'もんだい', m: 'problem' },
+      { w: '話題', k: 'わだい', m: 'topic' },
+      { w: '宿題', k: 'しゅくだい', m: 'homework' },
+    ],
+  },
   // ── N2 ─────────────────────────────────────────────────────────────────────
   {
     char: '夢', meaning: 'dream, vision', level: 'N2', strokes: 13,
@@ -141,6 +187,61 @@ export const KANJI = [
       { w: '夢中', k: 'むちゅう',   m: 'absorbed in' },
       { w: '初夢', k: 'はつゆめ',   m: 'first dream of the year' },
       { w: '悪夢', k: 'あくむ',     m: 'nightmare' },
+    ],
+  },
+  {
+    char: '策', meaning: 'plan, policy, measure', level: 'N2', strokes: 12,
+    onyomi: ['サク'], kunyomi: [],
+    compounds: [
+      { w: '対策', k: 'たいさく', m: 'countermeasure' },
+      { w: '政策', k: 'せいさく', m: 'policy' },
+      { w: '解決策', k: 'かいけつさく', m: 'solution' },
+    ],
+  },
+  {
+    char: '基', meaning: 'foundation, basis', level: 'N2', strokes: 11,
+    onyomi: ['キ'], kunyomi: ['もと', 'もとい'],
+    compounds: [
+      { w: '基本', k: 'きほん', m: 'basics' },
+      { w: '基準', k: 'きじゅん', m: 'standard' },
+      { w: '基礎', k: 'きそ', m: 'foundation' },
+    ],
+  },
+  {
+    char: '識', meaning: 'knowledge, awareness', level: 'N2', strokes: 19,
+    onyomi: ['シキ'], kunyomi: [],
+    compounds: [
+      { w: '知識', k: 'ちしき', m: 'knowledge' },
+      { w: '意識', k: 'いしき', m: 'consciousness' },
+      { w: '常識', k: 'じょうしき', m: 'common sense' },
+    ],
+  },
+  // ── N1 ─────────────────────────────────────────────────────────────────────
+  {
+    char: '概', meaning: 'outline, general idea', level: 'N1', strokes: 14,
+    onyomi: ['ガイ'], kunyomi: ['おおむ-ね'],
+    compounds: [
+      { w: '概念', k: 'がいねん', m: 'concept' },
+      { w: '概要', k: 'がいよう', m: 'overview' },
+      { w: '概して', k: 'がいして', m: 'generally' },
+    ],
+  },
+  {
+    char: '懸', meaning: 'suspend, concern', level: 'N1', strokes: 20,
+    onyomi: ['ケン', 'ケ'], kunyomi: ['か-ける', 'か-かる'],
+    compounds: [
+      { w: '懸念', k: 'けねん', m: 'concern' },
+      { w: '懸命', k: 'けんめい', m: 'earnest' },
+      { w: '一生懸命', k: 'いっしょうけんめい', m: 'with all effort' },
+    ],
+  },
+  {
+    char: '矛', meaning: 'spear, contradiction', level: 'N1', strokes: 5,
+    onyomi: ['ム'], kunyomi: ['ほこ'],
+    compounds: [
+      { w: '矛盾', k: 'むじゅん', m: 'contradiction' },
+      { w: '矛先', k: 'ほこさき', m: 'point of attack' },
+      { w: '矛盾点', k: 'むじゅんてん', m: 'contradictory point' },
     ],
   },
 ];
@@ -211,3 +312,8 @@ export const STROKE_LIB = {
   '花': STROKES_HANA,
   '心': STROKES_KOKORO,
 };
+
+export const KANJI_BY_LEVEL = KANJI.reduce((byLevel, item) => {
+  byLevel[item.level] = [...(byLevel[item.level] || []), item];
+  return byLevel;
+}, {});

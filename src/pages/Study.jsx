@@ -1,21 +1,13 @@
 import { Fragment } from 'react';
 import { Icon, CX } from '@/components/ui/Shared';
-import { VOCAB } from '@/data/vocab';
+import { VOCAB_BY_LEVEL } from '@/data/vocab';
 import { useStudySession } from '@/hooks/useStudySession';
 
-export default function Study({ onExit }) {
-  const { card, flipped, setFlipped, reviewed, toast, exiting, enterKey, handleRate } =
-    useStudySession(VOCAB);
+export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCards, onReviewCard }) {
+  const { card, flipped, setFlipped, toast, exiting, enterKey, handleNext } =
+    useStudySession(VOCAB_BY_LEVEL[level] || VOCAB_BY_LEVEL.N5, { onReviewCard });
 
-  const total    = 30;
-  const progress = Math.min(reviewed + 12, total);
-
-  const toastTone = {
-    again: 'bg-neon-red/[0.16]    border-neon-red/40',
-    hard:  'bg-neon-orange/[0.16] border-neon-orange/40',
-    easy:  'bg-neon-cyan/[0.16]   border-neon-cyan/40',
-    good:  'bg-neon-green/[0.16]  border-neon-green/40',
-  };
+  const progress = Math.min(dailyReviewedCards, dailyReviewGoal);
 
   return (
     <div className="flex flex-col h-full">
@@ -29,14 +21,14 @@ export default function Study({ onExit }) {
           <div className={CX.progress}>
             <i className="block h-full rounded-full transition-[width] duration-500 ease-out"
                style={{
-                 width: `${(progress / total) * 100}%`,
-                 background: 'linear-gradient(90deg, rgb(var(--accent-rgb)), #00E5FF)',
+                 width: `${(progress / dailyReviewGoal) * 100}%`,
+                 background: 'linear-gradient(90deg, rgb(var(--accent-rgb)), #38BDF8)',
                  boxShadow:  '0 0 12px rgb(var(--accent-rgb) / 0.45)',
                }}/>
           </div>
           <div className="mt-1.5 flex justify-between text-[11px] font-mono text-chalk-mute">
-            <span>N3 · Core Vocabulary</span>
-            <span><b className="text-chalk">{progress}</b> / {total}</span>
+            <span>{level} · Core Vocabulary</span>
+            <span><b className="text-chalk">{progress}</b> / {dailyReviewGoal}</span>
           </div>
         </div>
       </div>
@@ -44,8 +36,10 @@ export default function Study({ onExit }) {
       {/* Card */}
       <div className="flex-1 px-[var(--pad-x)] pt-1">
         <div key={enterKey} className="animate-fade-up">
-          <div className="flip-scene relative w-full aspect-[3/4] cursor-pointer transition"
-               onClick={() => setFlipped(f => !f)}
+          <div className="flip-scene relative w-full aspect-[3/4] max-h-[560px] cursor-pointer transition"
+               onClick={() => {
+                 if (!flipped) setFlipped(true);
+               }}
                style={{
                  opacity:   exiting ? 0 : 1,
                  transform: exiting ? 'translateX(-30px) rotate(-3deg)' : 'translateX(0)',
@@ -85,7 +79,7 @@ export default function Study({ onExit }) {
                   </div>
                   <button onClick={(e) => e.stopPropagation()}
                     className="w-9 h-9 rounded-xl bg-neon-cyan/[0.12] border-[0.5px] border-neon-cyan/35 text-neon-cyan cursor-pointer flex items-center justify-center">
-                    <Icon name="speaker" size={18} stroke="#00E5FF"/>
+                    <Icon name="speaker" size={18} stroke="#38BDF8"/>
                   </button>
                 </div>
                 <div className="flex-1 flex flex-col justify-center gap-[18px]">
@@ -112,7 +106,7 @@ export default function Study({ onExit }) {
                     Streak {card.streak}
                   </span>
                   <span className="text-[11px] text-chalk-dim tracking-widest uppercase font-semibold">
-                    Rate below
+                    Continue below
                   </span>
                 </div>
               </FlipFace>
@@ -121,19 +115,20 @@ export default function Study({ onExit }) {
         </div>
       </div>
 
-      {/* Rating buttons */}
-      <div className="px-[var(--pad-x)] pt-5 flex gap-2">
-        <RateButton tone="again" disabled={!flipped} onClick={() => handleRate('again')} label="Again" ivl="1m" color="#FF6B7A"/>
-        <RateButton tone="hard"  disabled={!flipped} onClick={() => handleRate('hard')}  label="Hard"  ivl="8m" color="#FFA63D"/>
-        <RateButton tone="good"  disabled={!flipped} onClick={() => handleRate('good')}  label="Good"  ivl="1d" color="#1FE49C"/>
-        <RateButton tone="easy"  disabled={!flipped} onClick={() => handleRate('easy')}  label="Easy"  ivl="4d" color="#00E5FF"/>
+      {/* Continue action */}
+      <div className="px-[var(--pad-x)] pt-5">
+        <button onClick={handleNext} disabled={!flipped || exiting}
+          className={`${CX.btnBase} ${CX.btnPrimary} w-full ${!flipped || exiting ? 'opacity-40 saturate-50 cursor-not-allowed' : ''}`}>
+          Next card
+          <Icon name="arrow" size={16} stroke="#0A0C18" strokeWidth={2.4}/>
+        </button>
       </div>
       <div className="text-center text-[11px] text-chalk-faint tracking-widest uppercase font-semibold pt-2.5 pb-3.5">
-        {flipped ? 'How well did you remember?' : 'Reveal the answer to rate'}
+        {flipped ? "Next card updates today's progress" : 'Tap the card to reveal the answer'}
       </div>
 
       {toast && (
-        <div className={`fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[428px] px-5 py-3.5 rounded-2xl text-center text-sm font-semibold backdrop-blur-md text-chalk border-[0.5px] animate-fade-up ${toastTone[toast.rate]}`}
+        <div className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[428px] px-5 py-3.5 rounded-xl text-center text-sm font-semibold backdrop-blur-md text-chalk border-[0.5px] animate-fade-up bg-neon-green/[0.16] border-neon-green/40"
              style={{ bottom: 110 }}>
           {toast.msg}
         </div>
@@ -144,23 +139,13 @@ export default function Study({ onExit }) {
 
 function FlipFace({ back = false, children }) {
   return (
-    <div className={`flip-face absolute inset-0 rounded-[24px] overflow-hidden flex flex-col p-[26px] border-[0.5px] border-border-2 ${back ? 'flip-back' : ''}`}
+    <div className={`flip-face absolute inset-0 rounded-[20px] overflow-hidden flex flex-col p-[24px] border-[0.5px] border-border-2 ${back ? 'flip-back' : ''}`}
          style={{
-           background: 'radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.05), transparent 70%), linear-gradient(180deg, #131836 0%, #0B0E1F 100%)',
-           boxShadow:  '0 30px 60px -20px rgba(0,0,0,0.6), inset 0 0.5px 0 rgba(255,255,255,0.08)',
+           background: 'radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.045), transparent 70%), linear-gradient(180deg, #182033 0%, #0F1424 100%)',
+           boxShadow:  '0 24px 48px -22px rgba(0,0,0,0.62), inset 0 0.5px 0 rgba(255,255,255,0.08)',
          }}>
       {children}
     </div>
-  );
-}
-
-function RateButton({ label, ivl, color, onClick, disabled }) {
-  return (
-    <button onClick={onClick} disabled={disabled}
-      className={`${CX.rate} ${disabled ? 'opacity-30 saturate-50 cursor-not-allowed' : ''}`}>
-      <span className="text-[13px] font-semibold" style={{ color }}>{label}</span>
-      <span className="text-[10px] text-chalk-dim font-mono tracking-wide">{ivl}</span>
-    </button>
   );
 }
 

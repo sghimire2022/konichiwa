@@ -12,7 +12,7 @@ export default function Exam() {
       {/* Header */}
       <div className="px-[var(--pad-x)] pt-1 pb-3">
         <div className="flex justify-between items-center mb-2.5">
-          <span className={CX.eyebrow}>MOCK · N3</span>
+          <span className={CX.eyebrow}>PRACTICE QUIZ · N3</span>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-neon-red/[0.10] border-[0.5px] border-neon-red/35 text-[#FFB8BE] font-mono font-bold text-[13px] tracking-wider">
             <Icon name="clock" size={14} stroke="#FFB8BE" strokeWidth={2}/>
             {hh}:{mm}:{ss}
@@ -22,7 +22,7 @@ export default function Exam() {
           <i className="block h-full rounded-full transition-[width] duration-500"
              style={{
                width:      `${((qIdx + (isRevealed ? 1 : 0)) / EXAM_QUESTIONS.length) * 100}%`,
-               background: 'linear-gradient(90deg, rgb(var(--accent-rgb)), #00E5FF)',
+               background: 'linear-gradient(90deg, rgb(var(--accent-rgb)), #38BDF8)',
                boxShadow:  '0 0 12px rgb(var(--accent-rgb) / 0.45)',
              }}/>
         </div>
@@ -34,11 +34,11 @@ export default function Exam() {
 
       {/* Question */}
       <div className="px-[var(--pad-x)]">
-        <div className="px-4 py-3.5 rounded-2xl bg-neon-cyan/[0.06] border-[0.5px] border-neon-cyan/25 text-[13px] leading-relaxed text-[#7CF0FF] font-jp">
+        <div className="px-4 py-3.5 rounded-xl bg-neon-cyan/[0.06] border-[0.5px] border-neon-cyan/25 text-[13px] leading-relaxed text-[#7CF0FF] font-jp">
           {q.prompt}
         </div>
 
-        <div className="mt-3.5 px-[18px] pt-5 pb-[22px] rounded-2xl bg-surface-1 border-[0.5px] border-border-2 relative overflow-hidden">
+        <div className="mt-3.5 px-[18px] pt-5 pb-[22px] rounded-xl bg-surface-1 border-[0.5px] border-border-2 relative overflow-hidden">
           <div className="absolute -right-5 -bottom-12 font-display font-medium leading-none pointer-events-none select-none"
                style={{ fontSize: 180, color: 'rgba(255,255,255,0.025)' }}>問</div>
           <div className={`${CX.eyebrow} mb-2`}>{q.target}</div>
@@ -87,16 +87,14 @@ export default function Exam() {
 
         {/* Explanation */}
         {isRevealed && (
-          <div className={`mt-3.5 animate-fade-up px-4 py-3.5 rounded-2xl border-[0.5px] ${
+          <div className={`mt-3.5 animate-fade-up px-4 py-3.5 rounded-xl border-[0.5px] ${
             pick === q.correct ? 'bg-neon-green/[0.08] border-neon-green/35' : 'bg-neon-red/[0.08] border-neon-red/35'
           }`}>
             <div className={`${CX.eyebrow} mb-1.5 ${pick === q.correct ? '!text-neon-green' : '!text-neon-red'}`}>
               {pick === q.correct ? 'CORRECT · +12 XP' : 'NOT QUITE'}
             </div>
             <div className="text-[13px] leading-relaxed text-chalk-mute">
-              The correct reading is{' '}
-              <b className="font-jp text-chalk">{q.choices.find(c => c.id === q.correct).text}</b>.
-              Tap the speaker on any answer to hear the pronunciation.
+              {q.explanation}
             </div>
           </div>
         )}

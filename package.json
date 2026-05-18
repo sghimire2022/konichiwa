@@ -1,10 +1,10 @@
 {
   "name": "konichiwa",
   "version": "1.0.0",
-  "description": "JLPT prep app — Tokyo night design",
+  "description": "Free mobile-first Japanese learning app",
   "scripts": {
-    "dev": "vite --open",
-    "start": "vite --open",
+    "dev": "vite",
+    "start": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },

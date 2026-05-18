@@ -108,20 +108,73 @@ const N1 = [
   { id: 80, kanji: '是非',   kana: 'ぜひ',         romaji: 'zehi',        meaning: 'by all means / please',tag: 'adv',   example: 'ぜひ一度いらしてください。',         exampleEn: 'Please do come by sometime.',                 streak: 2 },
 ];
 
+const PRODUCTION_VOCAB = {
+  N5: [
+    { id: 81, kanji: '今日', kana: 'きょう', romaji: 'kyou', meaning: 'today', tag: 'noun', example: '今日は日本語を勉強します。', exampleEn: 'Today I will study Japanese.', streak: 0 },
+    { id: 82, kanji: '明日', kana: 'あした', romaji: 'ashita', meaning: 'tomorrow', tag: 'noun', example: '明日、友達に会います。', exampleEn: 'Tomorrow I will meet a friend.', streak: 0 },
+    { id: 83, kanji: '昨日', kana: 'きのう', romaji: 'kinou', meaning: 'yesterday', tag: 'noun', example: '昨日は雨でした。', exampleEn: 'It rained yesterday.', streak: 0 },
+    { id: 84, kanji: '名前', kana: 'なまえ', romaji: 'namae', meaning: 'name', tag: 'noun', example: 'お名前は何ですか。', exampleEn: 'What is your name?', streak: 0 },
+    { id: 85, kanji: '駅', kana: 'えき', romaji: 'eki', meaning: 'station', tag: 'noun', example: '駅はどこですか。', exampleEn: 'Where is the station?', streak: 0 },
+    { id: 86, kanji: '休む', kana: 'やすむ', romaji: 'yasumu', meaning: 'to rest / be absent', tag: 'verb', example: '今日は少し休みます。', exampleEn: 'I will rest a little today.', streak: 0 },
+    { id: 87, kanji: '白い', kana: 'しろい', romaji: 'shiroi', meaning: 'white', tag: 'i-adj', example: '白い花が咲いています。', exampleEn: 'White flowers are blooming.', streak: 0 },
+    { id: 88, kanji: '黒い', kana: 'くろい', romaji: 'kuroi', meaning: 'black', tag: 'i-adj', example: '黒いかばんを買いました。', exampleEn: 'I bought a black bag.', streak: 0 },
+  ],
+  N4: [
+    { id: 89, kanji: '必要', kana: 'ひつよう', romaji: 'hitsuyou', meaning: 'necessary', tag: 'na-adj', example: '予約が必要です。', exampleEn: 'A reservation is necessary.', streak: 0 },
+    { id: 90, kanji: '安全', kana: 'あんぜん', romaji: 'anzen', meaning: 'safe / safety', tag: 'na-adj', example: '安全な場所で待ってください。', exampleEn: 'Please wait in a safe place.', streak: 0 },
+    { id: 91, kanji: '説明', kana: 'せつめい', romaji: 'setsumei', meaning: 'explanation', tag: 'noun', example: 'もう一度説明してください。', exampleEn: 'Please explain it one more time.', streak: 0 },
+    { id: 92, kanji: '約束', kana: 'やくそく', romaji: 'yakusoku', meaning: 'promise / appointment', tag: 'noun', example: '友達と約束があります。', exampleEn: 'I have plans with a friend.', streak: 0 },
+    { id: 93, kanji: '間に合う', kana: 'まにあう', romaji: 'maniau', meaning: 'to be on time', tag: 'verb', example: '電車に間に合いました。', exampleEn: 'I was on time for the train.', streak: 0 },
+    { id: 94, kanji: '残る', kana: 'のこる', romaji: 'nokoru', meaning: 'to remain', tag: 'verb', example: 'まだ時間が残っています。', exampleEn: 'There is still time left.', streak: 0 },
+    { id: 95, kanji: '正しい', kana: 'ただしい', romaji: 'tadashii', meaning: 'correct', tag: 'i-adj', example: '正しい答えを選んでください。', exampleEn: 'Please choose the correct answer.', streak: 0 },
+    { id: 96, kanji: '珍しい', kana: 'めずらしい', romaji: 'mezurashii', meaning: 'rare / unusual', tag: 'i-adj', example: '珍しい鳥を見ました。', exampleEn: 'I saw a rare bird.', streak: 0 },
+  ],
+  N3: [
+    { id: 97, kanji: '努力', kana: 'どりょく', romaji: 'doryoku', meaning: 'effort', tag: 'noun', example: '努力すれば上手になります。', exampleEn: 'If you make an effort, you will improve.', streak: 0 },
+    { id: 98, kanji: '原因', kana: 'げんいん', romaji: 'genin', meaning: 'cause', tag: 'noun', example: '問題の原因を調べています。', exampleEn: 'We are investigating the cause of the problem.', streak: 0 },
+    { id: 99, kanji: '結果', kana: 'けっか', romaji: 'kekka', meaning: 'result', tag: 'noun', example: '試験の結果が出ました。', exampleEn: 'The exam results came out.', streak: 0 },
+    { id: 100, kanji: '態度', kana: 'たいど', romaji: 'taido', meaning: 'attitude', tag: 'noun', example: '彼の態度はとても丁寧です。', exampleEn: 'His attitude is very polite.', streak: 0 },
+    { id: 101, kanji: '比べる', kana: 'くらべる', romaji: 'kuraberu', meaning: 'to compare', tag: 'verb', example: '二つの方法を比べましょう。', exampleEn: 'Let us compare the two methods.', streak: 0 },
+    { id: 102, kanji: '断る', kana: 'ことわる', romaji: 'kotowaru', meaning: 'to refuse', tag: 'verb', example: '丁寧に断りました。', exampleEn: 'I politely refused.', streak: 0 },
+    { id: 103, kanji: '確か', kana: 'たしか', romaji: 'tashika', meaning: 'certain / if I remember correctly', tag: 'na-adj', example: '確か、会議は三時です。', exampleEn: 'If I remember correctly, the meeting is at three.', streak: 0 },
+    { id: 104, kanji: '急速', kana: 'きゅうそく', romaji: 'kyuusoku', meaning: 'rapid', tag: 'na-adj', example: '技術が急速に進歩しています。', exampleEn: 'Technology is advancing rapidly.', streak: 0 },
+  ],
+  N2: [
+    { id: 105, kanji: '需要', kana: 'じゅよう', romaji: 'juyou', meaning: 'demand', tag: 'noun', example: 'この商品の需要が高まっています。', exampleEn: 'Demand for this product is increasing.', streak: 0 },
+    { id: 106, kanji: '供給', kana: 'きょうきゅう', romaji: 'kyoukyuu', meaning: 'supply', tag: 'noun', example: '供給が追いついていません。', exampleEn: 'Supply is not keeping up.', streak: 0 },
+    { id: 107, kanji: '規模', kana: 'きぼ', romaji: 'kibo', meaning: 'scale / size', tag: 'noun', example: '計画の規模が大きくなりました。', exampleEn: 'The scale of the plan became larger.', streak: 0 },
+    { id: 108, kanji: '削減', kana: 'さくげん', romaji: 'sakugen', meaning: 'reduction / cut', tag: 'noun', example: '費用の削減が必要です。', exampleEn: 'Cost reduction is necessary.', streak: 0 },
+    { id: 109, kanji: '導入', kana: 'どうにゅう', romaji: 'dounyuu', meaning: 'introduction / implementation', tag: 'noun', example: '新しい制度を導入しました。', exampleEn: 'We introduced a new system.', streak: 0 },
+    { id: 110, kanji: '占める', kana: 'しめる', romaji: 'shimeru', meaning: 'to occupy / account for', tag: 'verb', example: '輸出が売上の半分を占めます。', exampleEn: 'Exports account for half of sales.', streak: 0 },
+    { id: 111, kanji: '伴う', kana: 'ともなう', romaji: 'tomonau', meaning: 'to accompany / involve', tag: 'verb', example: '変化にはリスクが伴います。', exampleEn: 'Change involves risk.', streak: 0 },
+    { id: 112, kanji: '慎重', kana: 'しんちょう', romaji: 'shinchou', meaning: 'careful / cautious', tag: 'na-adj', example: '慎重に判断するべきです。', exampleEn: 'You should judge carefully.', streak: 0 },
+  ],
+  N1: [
+    { id: 113, kanji: '措置', kana: 'そち', romaji: 'sochi', meaning: 'measure / step', tag: 'noun', example: '政府は緊急措置を取った。', exampleEn: 'The government took emergency measures.', streak: 0 },
+    { id: 114, kanji: '見解', kana: 'けんかい', romaji: 'kenkai', meaning: 'view / opinion', tag: 'noun', example: '専門家の見解が分かれている。', exampleEn: 'Experts are divided in their views.', streak: 0 },
+    { id: 115, kanji: '根拠', kana: 'こんきょ', romaji: 'konkyo', meaning: 'basis / grounds', tag: 'noun', example: 'その主張には根拠がある。', exampleEn: 'There are grounds for that claim.', streak: 0 },
+    { id: 116, kanji: '是正', kana: 'ぜせい', romaji: 'zesei', meaning: 'correction / rectification', tag: 'noun', example: '格差を是正する必要がある。', exampleEn: 'It is necessary to correct the disparity.', streak: 0 },
+    { id: 117, kanji: '著しい', kana: 'いちじるしい', romaji: 'ichijirushii', meaning: 'remarkable / significant', tag: 'i-adj', example: '著しい進歩が見られる。', exampleEn: 'Remarkable progress can be seen.', streak: 0 },
+    { id: 118, kanji: '乏しい', kana: 'とぼしい', romaji: 'toboshii', meaning: 'scarce / poor', tag: 'i-adj', example: 'この地域は資源に乏しい。', exampleEn: 'This region is poor in resources.', streak: 0 },
+    { id: 119, kanji: '阻む', kana: 'はばむ', romaji: 'habamu', meaning: 'to obstruct / prevent', tag: 'verb', example: '悪天候が救助活動を阻んだ。', exampleEn: 'Bad weather obstructed rescue efforts.', streak: 0 },
+    { id: 120, kanji: '携わる', kana: 'たずさわる', romaji: 'tazusawaru', meaning: 'to be involved in', tag: 'verb', example: '教育に携わる仕事をしています。', exampleEn: 'I work in a job involved with education.', streak: 0 },
+  ],
+};
+
 const tag = (arr, level) => arr.map(w => ({ ...w, level }));
 
 export const VOCAB = [
-  ...tag(N5, 'N5'),
-  ...tag(N4, 'N4'),
-  ...tag(N3, 'N3'),
-  ...tag(N2, 'N2'),
-  ...tag(N1, 'N1'),
+  ...tag([...N5, ...PRODUCTION_VOCAB.N5], 'N5'),
+  ...tag([...N4, ...PRODUCTION_VOCAB.N4], 'N4'),
+  ...tag([...N3, ...PRODUCTION_VOCAB.N3], 'N3'),
+  ...tag([...N2, ...PRODUCTION_VOCAB.N2], 'N2'),
+  ...tag([...N1, ...PRODUCTION_VOCAB.N1], 'N1'),
 ];
 
 export const VOCAB_BY_LEVEL = {
-  N5: tag(N5, 'N5'),
-  N4: tag(N4, 'N4'),
-  N3: tag(N3, 'N3'),
-  N2: tag(N2, 'N2'),
-  N1: tag(N1, 'N1'),
+  N5: tag([...N5, ...PRODUCTION_VOCAB.N5], 'N5'),
+  N4: tag([...N4, ...PRODUCTION_VOCAB.N4], 'N4'),
+  N3: tag([...N3, ...PRODUCTION_VOCAB.N3], 'N3'),
+  N2: tag([...N2, ...PRODUCTION_VOCAB.N2], 'N2'),
+  N1: tag([...N1, ...PRODUCTION_VOCAB.N1], 'N1'),
 };

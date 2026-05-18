@@ -58,26 +58,26 @@ export function ProgressRing({ size = 96, stroke = 8, value = 0, max = 100, chil
 export function BottomNav({ tab, onTab }) {
   const items = [
     { id: 'home',  label: 'Home',  icon: 'home' },
-    { id: 'study', label: 'Study', icon: 'cards' },
+    { id: 'study', label: 'Review', icon: 'cards' },
     { id: 'kanji', label: 'Kanji', icon: 'brush' },
-    { id: 'exam',  label: 'Exam',  icon: 'exam' },
+    { id: 'exam',  label: 'Quiz',  icon: 'exam' },
     { id: 'me',    label: 'Me',    icon: 'user' },
   ];
   return (
     <div className="
         fixed left-1/2 -translate-x-1/2 z-30
-        w-[calc(100%-32px)] max-w-[428px] h-16
-        rounded-[22px] px-1.5
+        w-[calc(100%-24px)] max-w-[428px] h-16
+        rounded-[18px] px-1.5
         bg-ink-1/70 backdrop-blur-xl
         border border-border-2
-        shadow-[0_12px_40px_rgba(0,0,0,0.4),inset_0_0.5px_0_rgb(255_255_255/0.08)]
+        shadow-[0_12px_32px_rgba(0,0,0,0.34),inset_0_0.5px_0_rgb(255_255_255/0.08)]
         flex items-center justify-around"
       style={{ bottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
       {items.map((it) => {
         const active = tab === it.id;
         return (
           <button key={it.id} onClick={() => onTab(it.id)}
-            className={`relative flex-1 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'text-accent' : 'text-chalk-dim'}`}>
+            className={`relative flex-1 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'text-accent' : 'text-chalk-dim'}`}>
             {active && (
               <span className="absolute top-1 w-[22px] h-[3px] rounded-sm bg-accent"
                     style={{ boxShadow: '0 0 8px rgb(var(--accent-rgb))' }}/>
@@ -108,12 +108,12 @@ export function ScreenHeader({ eyebrow, title, action, children }) {
 // ─── Class preset helpers ──────────────────────────────────────
 export const CX = {
   card:
-    'relative bg-surface-1 border-[0.5px] border-border-1 rounded-2xl px-[var(--pad-x)] py-[var(--pad-y)]',
+    'relative bg-surface-1 border-[0.5px] border-border-1 rounded-xl px-[var(--pad-x)] py-[var(--pad-y)]',
   cardGlow:
-    'relative rounded-2xl px-[var(--pad-x)] py-[var(--pad-y)] ' +
+    'relative rounded-xl px-[var(--pad-x)] py-[var(--pad-y)] ' +
     'border-[0.5px] border-accent ' +
-    'bg-[linear-gradient(135deg,rgb(var(--accent-rgb)/0.18),transparent_70%)] ' +
-    'shadow-[0_8px_32px_-8px_rgb(var(--accent-rgb)/0.45),inset_0_0_0_1px_rgb(var(--accent-rgb)/0.18)]',
+    'bg-[linear-gradient(135deg,rgb(var(--accent-rgb)/0.14),rgb(255_255_255/0.025)_72%)] ' +
+    'shadow-[0_8px_28px_-10px_rgb(var(--accent-rgb)/0.4),inset_0_0_0_1px_rgb(var(--accent-rgb)/0.14)]',
   pill:
     'inline-flex items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-surface-2 border-[0.5px] border-border-1 ' +
     'text-[11px] font-semibold tracking-wider uppercase text-chalk-mute',
@@ -127,7 +127,7 @@ export const CX = {
     'text-[11px] font-semibold tracking-wider text-chalk-mute',
   eyebrow: 'text-[11px] font-bold tracking-[0.18em] uppercase text-chalk-dim',
   btnBase:
-    'inline-flex items-center justify-center gap-2 h-[52px] px-[22px] rounded-[14px] ' +
+    'inline-flex items-center justify-center gap-2 h-[52px] px-[22px] rounded-xl ' +
     'font-ui font-semibold text-[16px] tracking-tight cursor-pointer active:scale-[0.98] transition',
   btnPrimary:
     'bg-accent text-ink-1 ' +
@@ -137,14 +137,14 @@ export const CX = {
   progress: 'w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden',
   quest:      'flex items-center gap-3 py-3 cursor-pointer',
   questCheck: 'w-[22px] h-[22px] rounded-md border-[1.5px] border-border-2 flex items-center justify-center flex-shrink-0',
-  stat:      'flex flex-col gap-1 px-3.5 py-3 bg-surface-1 border-[0.5px] border-border-1 rounded-2xl',
+  stat:      'flex flex-col gap-1 px-3.5 py-3 bg-surface-1 border-[0.5px] border-border-1 rounded-xl',
   statLabel: 'text-[10px] font-bold tracking-[0.12em] uppercase text-chalk-dim',
   statValue: 'font-display font-bold text-2xl tracking-tight flex items-baseline gap-1',
   rate:
-    'flex-1 bg-surface-2 border-[0.5px] border-border-1 rounded-2xl py-2.5 ' +
+    'flex-1 bg-surface-2 border-[0.5px] border-border-1 rounded-xl py-2.5 ' +
     'flex flex-col items-center gap-0.5 text-chalk transition active:scale-[0.97] cursor-pointer hover:bg-white/[0.08]',
   answer:
-    'w-full bg-surface-2 border-[0.5px] border-border-1 rounded-2xl px-4 py-3.5 ' +
+    'w-full bg-surface-2 border-[0.5px] border-border-1 rounded-xl px-4 py-3.5 ' +
     'font-ui text-[16px] text-chalk text-left flex items-center gap-3 ' +
     'transition cursor-pointer hover:bg-white/[0.08] active:scale-[0.99]',
   answerLetter:
