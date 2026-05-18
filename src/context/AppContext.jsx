@@ -1,41 +1,94 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getSessionItem, setSessionItem } from '@/utils/storage';
+import { getItem, setItem, clearNamespace, isStoragePersisted, KEYS } from '@/utils/storage';
+import { todayISO, computeStreakUpdate } from '@/utils/dateUtils';
 
 const AppContext = createContext(null);
-const DAILY_REVIEW_GOAL = 30;
-const DAILY_REVIEW_STORAGE_KEY = 'konichiwa.dailyReviewedCards';
-const LEVEL_STORAGE_KEY = 'konichiwa.studyLevel';
 
 export function AppProvider({ children }) {
-  const [tab,                setTab]                = useState('home');
-  const [level,              setLevelState]         = useState(() => getSessionItem(LEVEL_STORAGE_KEY, ''));
-  const [dailyReviewedCards, setDailyReviewedCards] = useState(() => {
-    const storedCount = getSessionItem(DAILY_REVIEW_STORAGE_KEY, 0);
-    return Math.min(Math.max(Number(storedCount) || 0, 0), DAILY_REVIEW_GOAL);
-  });
+  const [tab, setTab] = useState('home');
+  const [level, setLevelState] = useState(() => getItem(KEYS.level, ''));
+  const [xp, setXp] = useState(() => getItem(KEYS.xp, 0));
+  const [streak, setStreak] = useState(0);
+  const [longestStreak, setLongestStreak] = useState(() => getItem(KEYS.longestStreak, 0));
+  const [lastActiveDate, setLastActiveDate] = useState(() => getItem(KEYS.lastActiveDate, null));
+  const [dailyGoal, setDailyGoalState] = useState(() => getItem(KEYS.dailyGoal, 30));
+  const [language, setLanguageState] = useState(() => getItem(KEYS.language, 'en'));
+  const [notifications, setNotificationsState] = useState(() =>
+    getItem(KEYS.notifications, { enabled: false, hour: 19, minute: 30 })
+  );
+  const [reviewHistory, setReviewHistory] = useState(() => getItem(KEYS.reviewHistory, {}));
+  const [storageAvailable] = useState(() => isStoragePersisted());
 
+  // Compute streak on mount
   useEffect(() => {
-    setSessionItem(DAILY_REVIEW_STORAGE_KEY, dailyReviewedCards);
-  }, [dailyReviewedCards]);
+    const today = todayISO();
+    const { streak: computedStreak, action } = computeStreakUpdate(lastActiveDate, today, getItem(KEYS.streak, 0));
+    setStreak(computedStreak);
+    if (action === 'reset') {
+      setItem(KEYS.streak, 0);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    setSessionItem(LEVEL_STORAGE_KEY, level);
-  }, [level]);
+  // Persist state changes
+  useEffect(() => { setItem(KEYS.level, level); }, [level]);
+  useEffect(() => { setItem(KEYS.xp, xp); }, [xp]);
+  useEffect(() => { setItem(KEYS.streak, streak); }, [streak]);
+  useEffect(() => { setItem(KEYS.longestStreak, longestStreak); }, [longestStreak]);
+  useEffect(() => { setItem(KEYS.lastActiveDate, lastActiveDate); }, [lastActiveDate]);
+  useEffect(() => { setItem(KEYS.dailyGoal, dailyGoal); }, [dailyGoal]);
+  useEffect(() => { setItem(KEYS.language, language); }, [language]);
+  useEffect(() => { setItem(KEYS.notifications, notifications); }, [notifications]);
+  useEffect(() => { setItem(KEYS.reviewHistory, reviewHistory); }, [reviewHistory]);
+
+  // Derive daily reviewed cards from today's review history
+  const today = todayISO();
+  const dailyReviewedCards = reviewHistory[today] ?? 0;
 
   const setLevel = (nextLevel) => {
     setLevelState(currentLevel => {
       if (currentLevel && currentLevel !== nextLevel) {
-        setDailyReviewedCards(0);
+        // Reset today's review count when changing level
+        setReviewHistory(prev => ({ ...prev, [todayISO()]: 0 }));
       }
       return nextLevel;
     });
   };
 
-  const incrementDailyReviewedCards = () => {
-    setDailyReviewedCards(count => Math.min(count + 1, DAILY_REVIEW_GOAL));
+  const addXp = (amount) => {
+    setXp(prev => prev + amount);
   };
 
-  const resetDailyReviewedCards = () => setDailyReviewedCards(0);
+  const setDailyGoal = (n) => {
+    const clamped = Math.min(200, Math.max(5, Math.round(n)));
+    setDailyGoalState(clamped);
+  };
+
+  const setLanguage = (lang) => {
+    if (lang === 'en' || lang === 'ja') {
+      setLanguageState(lang);
+    }
+  };
+
+  const setNotifications = (settings) => {
+    setNotificationsState(prev => ({ ...prev, ...settings }));
+  };
+
+  const incrementDailyReviewedCards = () => {
+    const todayKey = todayISO();
+    setReviewHistory(prev => ({
+      ...prev,
+      [todayKey]: (prev[todayKey] ?? 0) + 1,
+    }));
+  };
+
+  const resetDailyReviewedCards = () => {
+    setReviewHistory(prev => ({ ...prev, [todayISO()]: 0 }));
+  };
+
+  const resetAllProgress = () => {
+    clearNamespace('konichiwa.v2.');
+    window.location.reload();
+  };
 
   return (
     <AppContext.Provider
@@ -44,10 +97,24 @@ export function AppProvider({ children }) {
         setTab,
         level,
         setLevel,
-        dailyReviewGoal: DAILY_REVIEW_GOAL,
+        xp,
+        addXp,
+        streak,
+        longestStreak,
+        lastActiveDate,
+        dailyGoal,
+        dailyReviewGoal: dailyGoal,
         dailyReviewedCards,
+        setDailyGoal,
+        language,
+        setLanguage,
+        notifications,
+        setNotifications,
         incrementDailyReviewedCards,
         resetDailyReviewedCards,
+        resetAllProgress,
+        reviewHistory,
+        storageAvailable,
       }}>
       {children}
     </AppContext.Provider>

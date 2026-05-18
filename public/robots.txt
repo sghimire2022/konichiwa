@@ -1,2 +1,11 @@
 User-agent: *
 Allow: /
+Allow: /blog
+Allow: /grammar
+Allow: /kana
+Allow: /kanji
+Disallow: /study
+Disallow: /exam
+Disallow: /me
+
+Sitemap: https://learn-easy-japanese-app.vercel.app/sitemap.xml

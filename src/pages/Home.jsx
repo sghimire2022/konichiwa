@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Icon, ProgressRing, CX } from '@/components/ui/Shared';
 import { LEVEL_CURRICULUM } from '@/data/curriculum';
-import { JLPT_LEVELS, QUESTS } from '@/data/constants';
+import { JLPT_LEVELS } from '@/data/constants';
 import { KANJI_BY_LEVEL } from '@/data/kanji';
 import { VOCAB_BY_LEVEL } from '@/data/vocab';
-
-const planItems = QUESTS.filter(q => q.type === 'daily').slice(0, 3);
+import { todayISO, getWordOfTheDay } from '@/utils/dateUtils';
+import { getItem, setItem, KEYS } from '@/utils/storage';
+import StreakBadge from '@/components/home/StreakBadge';
+import WordOfTheDay from '@/components/home/WordOfTheDay';
+import DailyQuestList from '@/components/home/DailyQuestList';
 
 function todayLabel() {
   return new Intl.DateTimeFormat(undefined, {
@@ -17,6 +20,8 @@ function todayLabel() {
 
 export default function Home({ onStartStudy, onTab, level, setLevel, dailyReviewGoal, dailyReviewedCards }) {
   const [isChangingLevel, setIsChangingLevel] = useState(false);
+  const [kanaSkipped, setKanaSkipped] = useState(false);
+
   const remainingCards = Math.max(dailyReviewGoal - dailyReviewedCards, 0);
   const reviewSummary = remainingCards > 0
     ? `${dailyReviewedCards} of ${dailyReviewGoal} cards reviewed today. ${remainingCards} left, about ${Math.ceil(remainingCards / 3)} minutes.`
@@ -27,10 +32,45 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
   const levelOptions = JLPT_LEVELS;
   const primaryActionLabel = dailyReviewedCards > 0 ? 'Continue learning' : 'Start learning';
 
+  // Streak and XP from persistence
+  const streak = getItem(KEYS.streak, 0);
+  const xp = getItem(KEYS.xp, 0);
+
+  // Word of the Day
+  const wotd = level ? getWordOfTheDay(VOCAB_BY_LEVEL[level] || [], todayISO()) : null;
+
+  // Kana prerequisite check for N5 first-timers
+  const kanaPrereqDone = getItem(KEYS.kanaPrereqDone, false);
+  const showKanaPrompt = level === 'N5' && !kanaPrereqDone && !kanaSkipped;
+
+  const handleAddToReview = (word) => {
+    // Add word to SRS queue with due date of today
+    const srsKey = KEYS.srs(level);
+    const srsMap = getItem(srsKey, {});
+    if (!srsMap[word.id]) {
+      srsMap[word.id] = {
+        id: word.id,
+        type: 'vocab',
+        level,
+        interval: 0,
+        easeFactor: 2.5,
+        repetitions: 0,
+        dueDate: todayISO(),
+        lastRating: null,
+        reviewCount: 0,
+        correctCount: 0,
+      };
+      setItem(srsKey, srsMap);
+    }
+  };
+
   return (
     <div className="animate-fade-up">
       <header className="px-[var(--pad-x)] pt-2 pb-2">
-        <div className={`${CX.eyebrow} mb-2`}>{todayLabel()}</div>
+        <div className="flex items-center justify-between mb-2">
+          <div className={CX.eyebrow}>{todayLabel()}</div>
+          {level && <StreakBadge streak={streak} xp={xp} />}
+        </div>
         <h1 className="font-display font-medium text-[32px] tracking-tight leading-tight m-0">
           Learn Japanese in small daily steps.
         </h1>
@@ -151,6 +191,46 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
             <Stat label="Kanji" value={kanjiCount}/>
           </section>
 
+          {/* Word of the Day */}
+          <section className="px-[var(--pad-x)] pt-3">
+            <WordOfTheDay word={wotd} onAddToReview={handleAddToReview} />
+          </section>
+
+          {/* Kana prerequisite prompt for N5 first-timers */}
+          {showKanaPrompt && (
+            <section className="px-[var(--pad-x)] pt-3">
+              <div className={`${CX.cardGlow} px-4 py-4`}>
+                <div className="flex items-start gap-3">
+                  <span className="text-[28px] flex-shrink-0">あ</span>
+                  <div className="flex-1 min-w-0">
+                    <div className={`${CX.eyebrow} text-accent mb-1`}>Recommended</div>
+                    <h3 className="m-0 text-[16px] font-semibold leading-tight">
+                      Learn Hiragana &amp; Katakana first
+                    </h3>
+                    <p className="mt-1.5 text-[13px] text-chalk-mute leading-snug">
+                      Knowing kana will help you read flashcard readings. Complete the kana quiz before starting vocabulary review.
+                    </p>
+                    <div className="flex items-center gap-2 mt-3">
+                      <button
+                        onClick={() => onTab('kana')}
+                        className={`${CX.btnBase} ${CX.btnPrimary} h-9 px-4 text-[13px]`}
+                      >
+                        Start Kana
+                        <Icon name="arrow" size={14} strokeWidth={2.2}/>
+                      </button>
+                      <button
+                        onClick={() => setKanaSkipped(true)}
+                        className="text-[12px] font-semibold text-chalk-mute px-3 py-2 rounded-lg hover:text-chalk transition"
+                      >
+                        Skip for now
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="px-[var(--pad-x)] pt-4">
             <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Practice</div>
             <div className="grid grid-cols-1 gap-2.5">
@@ -175,24 +255,9 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
             </div>
           </section>
 
+          {/* Daily Quests — replaces static Daily Plan */}
           <section className="px-[var(--pad-x)] pt-4">
-            <div className={`${CX.card} px-4 py-3.5`}>
-              <div className="flex items-center justify-between mb-2.5">
-                <div className={CX.eyebrow}>Daily Plan</div>
-                <span className={CX.tag}>Free access</span>
-              </div>
-              {planItems.map((q, i) => (
-                <div key={q.id}
-                  className={`flex items-center gap-3 py-2.5 ${i > 0 ? 'border-t-[0.5px] border-border-1' : ''}`}>
-                  <div className={`${CX.questCheck} ${q.done ? 'bg-accent border-accent' : ''}`}>
-                    {q.done && <Icon name="check" size={14} stroke="#0A0C18" strokeWidth={3}/>}
-                  </div>
-                  <div className={`flex-1 text-[14px] ${q.done ? 'text-chalk-dim line-through' : 'text-chalk'}`}>
-                    {q.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DailyQuestList />
           </section>
 
           <div className="h-6"/>

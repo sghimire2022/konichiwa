@@ -1,15 +1,78 @@
+import { useState } from 'react';
 import { Icon, ScreenHeader, CX } from '@/components/ui/Shared';
 import { LEVEL_CURRICULUM } from '@/data/curriculum';
 import { JLPT_LEVELS } from '@/data/constants';
 import { KANJI_BY_LEVEL } from '@/data/kanji';
 import { VOCAB_BY_LEVEL } from '@/data/vocab';
+import BarChart from '@/components/stats/BarChart';
+import LevelProgressTable from '@/components/stats/LevelProgressTable';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import useStats from '@/hooks/useStats';
+import { useApp } from '@/context/AppContext';
+import { requestPermission, scheduleNotification } from '@/utils/notifications';
 
-export default function Me({ level, setLevel }) {
+export default function Me() {
+  const {
+    level,
+    setLevel,
+    xp,
+    streak,
+    longestStreak,
+    dailyGoal,
+    setDailyGoal,
+    language,
+    setLanguage,
+    notifications,
+    setNotifications,
+    resetAllProgress,
+  } = useApp();
+
+  const stats = useStats();
+  const [showResetDialog, setShowResetDialog] = useState(false);
+
   const selected = level ? JLPT_LEVELS.find(item => item.id === level) : null;
   const curriculum = level ? LEVEL_CURRICULUM[level] : null;
   const vocabCount = level ? VOCAB_BY_LEVEL[level]?.length ?? 0 : 0;
   const kanjiCount = level ? KANJI_BY_LEVEL[level]?.length ?? 0 : 0;
   const dailyCards = curriculum ? curriculum.dailyMix.vocab : '--';
+
+  const handleDailyGoalChange = (delta) => {
+    setDailyGoal(dailyGoal + delta);
+  };
+
+  const handleNotificationToggle = async () => {
+    const newEnabled = !notifications.enabled;
+    if (newEnabled) {
+      const permission = await requestPermission();
+      if (permission === 'granted') {
+        setNotifications({ enabled: true });
+        scheduleNotification(notifications.hour, notifications.minute);
+      }
+    } else {
+      setNotifications({ enabled: false });
+    }
+  };
+
+  const handleNotificationHour = (delta) => {
+    const newHour = ((notifications.hour + delta) + 24) % 24;
+    setNotifications({ hour: newHour });
+    if (notifications.enabled) {
+      scheduleNotification(newHour, notifications.minute);
+    }
+  };
+
+  const handleNotificationMinute = (delta) => {
+    const newMinute = ((notifications.minute + delta) + 60) % 60;
+    setNotifications({ minute: newMinute });
+    if (notifications.enabled) {
+      scheduleNotification(notifications.hour, newMinute);
+    }
+  };
+
+  const handleResetConfirm = () => {
+    setShowResetDialog(false);
+    resetAllProgress();
+  };
 
   return (
     <div className="animate-fade-up pt-1.5">
@@ -65,6 +128,158 @@ export default function Me({ level, setLevel }) {
         <Stat label="Daily" value={dailyCards} suffix="cards"/>
       </section>
 
+      {/* Stats Dashboard */}
+      {stats && (
+        <section className="px-[var(--pad-x)] pt-5">
+          <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Stats Dashboard</div>
+
+          {/* Summary row */}
+          <div className="grid grid-cols-3 gap-2 mb-3">
+            <Stat label="Reviewed" value={stats.totalReviewed} />
+            <Stat label="Streak" value={streak} suffix="days" />
+            <Stat label="Longest" value={longestStreak} suffix="days" />
+          </div>
+          <div className="grid grid-cols-3 gap-2 mb-4">
+            <Stat label="Total XP" value={xp} />
+            <Stat label="Mastered" value={stats.mastered} />
+            <Stat label="Accuracy" value={`${Math.round(stats.accuracy * 100)}%`} />
+          </div>
+
+          {/* 7-day bar chart */}
+          <div className="bg-surface-1 border-[0.5px] border-border-1 rounded-xl p-4 mb-3">
+            <div className={`${CX.eyebrow} mb-3`}>7-day activity</div>
+            <BarChart data={stats.sevenDayChart} />
+          </div>
+
+          {/* Per-level progress table */}
+          <div className="mb-1">
+            <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Per-level progress</div>
+            <LevelProgressTable byLevel={stats.byLevel} />
+          </div>
+        </section>
+      )}
+
+      {/* Functional Preferences */}
+      <section className="px-[var(--pad-x)] pt-4">
+        <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Preferences</div>
+        <div className="bg-surface-1 border-[0.5px] border-border-1 rounded-xl overflow-hidden">
+
+          {/* Daily Goal — stepper */}
+          <div className="px-4 py-3.5 flex justify-between items-center border-b-[0.5px] border-border-1">
+            <span className="text-sm font-medium">Daily goal</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleDailyGoalChange(-5)}
+                disabled={dailyGoal <= 5}
+                className="w-7 h-7 rounded-lg bg-surface-2 border-[0.5px] border-border-1 flex items-center justify-center text-chalk font-bold text-sm transition hover:bg-white/[0.09] active:scale-[0.95] disabled:opacity-30 disabled:cursor-not-allowed"
+                aria-label="Decrease daily goal"
+              >
+                −
+              </button>
+              <span className="text-[14px] font-mono font-semibold text-chalk w-8 text-center tabular-nums">
+                {dailyGoal}
+              </span>
+              <button
+                onClick={() => handleDailyGoalChange(5)}
+                disabled={dailyGoal >= 200}
+                className="w-7 h-7 rounded-lg bg-surface-2 border-[0.5px] border-border-1 flex items-center justify-center text-chalk font-bold text-sm transition hover:bg-white/[0.09] active:scale-[0.95] disabled:opacity-30 disabled:cursor-not-allowed"
+                aria-label="Increase daily goal"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          {/* Notifications — toggle + time picker */}
+          <div className="px-4 py-3.5 flex justify-between items-center border-b-[0.5px] border-border-1">
+            <span className="text-sm font-medium">Notifications</span>
+            <div className="flex items-center gap-3">
+              {notifications.enabled && (
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleNotificationHour(-1)}
+                    className="w-5 h-5 rounded bg-surface-2 flex items-center justify-center text-[10px] text-chalk-mute hover:bg-white/[0.09]"
+                    aria-label="Decrease hour"
+                  >
+                    ‹
+                  </button>
+                  <span className="text-[12px] font-mono text-chalk-mute tabular-nums">
+                    {String(notifications.hour).padStart(2, '0')}:{String(notifications.minute).padStart(2, '0')}
+                  </span>
+                  <button
+                    onClick={() => handleNotificationHour(1)}
+                    className="w-5 h-5 rounded bg-surface-2 flex items-center justify-center text-[10px] text-chalk-mute hover:bg-white/[0.09]"
+                    aria-label="Increase hour"
+                  >
+                    ›
+                  </button>
+                  <button
+                    onClick={() => handleNotificationMinute(15)}
+                    className="w-5 h-5 rounded bg-surface-2 flex items-center justify-center text-[10px] text-chalk-mute hover:bg-white/[0.09] ml-0.5"
+                    aria-label="Increase minute"
+                  >
+                    +
+                  </button>
+                </div>
+              )}
+              <button
+                onClick={handleNotificationToggle}
+                className={`relative w-11 h-6 rounded-full transition-colors ${
+                  notifications.enabled ? 'bg-accent' : 'bg-white/[0.12]'
+                }`}
+                role="switch"
+                aria-checked={notifications.enabled}
+                aria-label="Toggle notifications"
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    notifications.enabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Interface Language — segmented control */}
+          <div className="px-4 py-3.5 flex justify-between items-center border-b-[0.5px] border-border-1">
+            <span className="text-sm font-medium">Interface language</span>
+            <div className="flex rounded-lg overflow-hidden border-[0.5px] border-border-1">
+              <button
+                onClick={() => setLanguage('en')}
+                className={`px-3 py-1.5 text-[12px] font-semibold transition ${
+                  language === 'en'
+                    ? 'bg-accent text-ink-1'
+                    : 'bg-surface-2 text-chalk-mute hover:bg-white/[0.09]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => setLanguage('ja')}
+                className={`px-3 py-1.5 text-[12px] font-semibold transition ${
+                  language === 'ja'
+                    ? 'bg-accent text-ink-1'
+                    : 'bg-surface-2 text-chalk-mute hover:bg-white/[0.09]'
+                }`}
+              >
+                日本語
+              </button>
+            </div>
+          </div>
+
+          {/* Reset Progress — danger button */}
+          <div className="px-4 py-3.5 flex justify-between items-center">
+            <span className="text-sm font-medium">Reset all progress</span>
+            <button
+              onClick={() => setShowResetDialog(true)}
+              className="px-3 py-1.5 rounded-lg bg-red-500/10 border-[0.5px] border-red-500/30 text-[12px] font-semibold text-red-400 transition hover:bg-red-500/20 active:scale-[0.97]"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
       {curriculum && (
         <>
           <section className="px-[var(--pad-x)] pt-4">
@@ -88,25 +303,18 @@ export default function Me({ level, setLevel }) {
         </>
       )}
 
-      <section className="px-[var(--pad-x)] pt-4">
-        <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Preferences</div>
-        <div className="bg-surface-1 border-[0.5px] border-border-1 rounded-xl overflow-hidden">
-          {[
-            { label: 'Daily goal', val: '30 reviews' },
-            { label: 'Notifications', val: '7:30 PM' },
-            { label: 'Audio voice', val: 'Aki' },
-            { label: 'Interface language', val: 'English' },
-          ].map((row, i, arr) => (
-            <div key={row.label}
-              className={`px-4 py-3.5 flex justify-between items-center ${i < arr.length - 1 ? 'border-b-[0.5px] border-border-1' : ''}`}>
-              <span className="text-sm font-medium">{row.label}</span>
-              <span className="text-[13px] text-chalk-mute font-mono">{row.val}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <div className="h-9"/>
+
+      {/* Reset Confirmation Dialog */}
+      <ConfirmDialog
+        open={showResetDialog}
+        title="Reset all progress?"
+        body="This will permanently delete all your study data, XP, and streaks. This cannot be undone."
+        confirmLabel="Reset everything"
+        cancelLabel="Cancel"
+        onConfirm={handleResetConfirm}
+        onCancel={() => setShowResetDialog(false)}
+      />
     </div>
   );
 }
@@ -117,7 +325,7 @@ function Stat({ label, value, suffix }) {
       <div className={CX.statLabel}>{label}</div>
       <div className={CX.statValue}>
         {value}
-        {suffix && <span className="text-[10px] text-chalk-mute font-ui font-medium">{suffix}</span>}
+        {suffix && <span className="text-[10px] text-chalk-mute font-ui font-medium ml-1">{suffix}</span>}
       </div>
     </div>
   );
