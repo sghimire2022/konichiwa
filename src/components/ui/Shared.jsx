@@ -23,6 +23,7 @@ export function Icon({ name, size = 22, stroke = 'currentColor', strokeWidth = 1
     eye:       <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" {...p}/><circle cx="12" cy="12" r="3" {...p}/></>,
     headphone: <><path d="M4 14v-2a8 8 0 1116 0v2" {...p}/><path d="M4 14h4v6H5a1 1 0 01-1-1z" {...p}/><path d="M20 14h-4v6h3a1 1 0 001-1z" {...p}/></>,
     chevron:   <path d="M9 6l6 6-6 6" {...p}/>,
+    plus:      <path d="M12 5v14M5 12h14" {...p}/>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={`block ${className}`}>
@@ -57,37 +58,40 @@ export function ProgressRing({ size = 96, stroke = 8, value = 0, max = 100, chil
 // ─── Bottom nav — floating glass dock ─────────────────────────
 export function BottomNav({ tab, onTab }) {
   const items = [
-    { id: 'home',  label: 'Home',  icon: 'home' },
+    { id: 'home',  label: 'Home',   icon: 'home' },
     { id: 'study', label: 'Review', icon: 'cards' },
-    { id: 'kanji', label: 'Kanji', icon: 'brush' },
-    { id: 'exam',  label: 'Quiz',  icon: 'exam' },
-    { id: 'me',    label: 'Me',    icon: 'user' },
+    { id: 'kanji', label: 'Kanji',  icon: 'brush' },
+    { id: 'exam',  label: 'Quiz',   icon: 'exam' },
+    { id: 'blog',  label: 'Blog',   icon: 'pen' },
+    { id: 'me',    label: 'Me',     icon: 'user' },
   ];
   return (
-    <div className="
-        fixed left-1/2 -translate-x-1/2 z-30
-        w-[calc(100%-24px)] max-w-[428px] h-16
-        rounded-[18px] px-1.5
-        bg-ink-1/70 backdrop-blur-xl
-        border border-border-2
-        shadow-[0_12px_32px_rgba(0,0,0,0.34),inset_0_0.5px_0_rgb(255_255_255/0.08)]
-        flex items-center justify-around"
-      style={{ bottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
-      {items.map((it) => {
-        const active = tab === it.id;
-        return (
-          <button key={it.id} onClick={() => onTab(it.id)}
-            className={`relative flex-1 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'text-accent' : 'text-chalk-dim'}`}>
-            {active && (
-              <span className="absolute top-1 w-[22px] h-[3px] rounded-sm bg-accent"
-                    style={{ boxShadow: '0 0 8px rgb(var(--accent-rgb))' }}/>
-            )}
-            <Icon name={it.icon} size={22}/>
-            <span className="text-[9.5px] font-semibold tracking-wider uppercase">{it.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <nav aria-label="Primary navigation">
+      <div className="
+          fixed left-1/2 -translate-x-1/2 z-30
+          w-[calc(100%-24px)] max-w-[428px] h-16
+          rounded-[18px] px-1.5
+          bg-ink-1/70 backdrop-blur-xl
+          border border-border-2
+          shadow-[0_12px_32px_rgba(0,0,0,0.34),inset_0_0.5px_0_rgb(255_255_255/0.08)]
+          flex items-center justify-around"
+        style={{ bottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
+        {items.map((it) => {
+          const active = tab === it.id;
+          return (
+            <button key={it.id} onClick={() => onTab(it.id)}
+              className={`relative flex-1 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors ${active ? 'text-accent' : 'text-chalk-dim'}`}>
+              {active && (
+                <span className="absolute top-1 w-[22px] h-[3px] rounded-sm bg-accent"
+                      style={{ boxShadow: '0 0 8px rgb(var(--accent-rgb))' }}/>
+              )}
+              <Icon name={it.icon} size={22}/>
+              <span className="text-[9.5px] font-semibold tracking-wider uppercase">{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
