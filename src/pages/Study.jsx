@@ -4,7 +4,7 @@ import { VOCAB_BY_LEVEL } from '@/data/vocab';
 import { useStudySession } from '@/hooks/useStudySession';
 
 export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCards, onReviewCard }) {
-  const { card, flipped, setFlipped, toast, exiting, enterKey, handleNext } =
+  const { card, flipped, setFlipped, exiting, enterKey, handleNext } =
     useStudySession(VOCAB_BY_LEVEL[level] || VOCAB_BY_LEVEL.N5, { onReviewCard });
 
   const progress = Math.min(dailyReviewedCards, dailyReviewGoal);
@@ -126,13 +126,6 @@ export default function Study({ onExit, level, dailyReviewGoal, dailyReviewedCar
       <div className="text-center text-[11px] text-chalk-faint tracking-widest uppercase font-semibold pt-2.5 pb-3.5">
         {flipped ? "Next card updates today's progress" : 'Tap the card to reveal the answer'}
       </div>
-
-      {toast && (
-        <div className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[428px] px-5 py-3.5 rounded-xl text-center text-sm font-semibold backdrop-blur-md text-chalk border-[0.5px] animate-fade-up bg-neon-green/[0.16] border-neon-green/40"
-             style={{ bottom: 110 }}>
-          {toast.msg}
-        </div>
-      )}
     </div>
   );
 }

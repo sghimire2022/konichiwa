@@ -24,7 +24,8 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
   const selectedLevel = level || 'Choose level';
   const vocabCount = level ? VOCAB_BY_LEVEL[level]?.length ?? 0 : 0;
   const kanjiCount = level ? KANJI_BY_LEVEL[level]?.length ?? 0 : 0;
-  const levelOptions = JLPT_LEVELS.slice().reverse();
+  const levelOptions = JLPT_LEVELS;
+  const primaryActionLabel = dailyReviewedCards > 0 ? 'Continue learning' : 'Start learning';
 
   return (
     <div className="animate-fade-up">
@@ -79,7 +80,7 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
 
           <section className="px-[var(--pad-x)] pt-3">
             <div className="px-4 py-3 rounded-xl bg-surface-1 border-[0.5px] border-border-1 text-[13px] text-chalk-mute leading-relaxed">
-              After you choose a level, your daily review plan and Start learning button will appear.
+              After you choose a level, your daily review plan and learning button will appear.
             </div>
           </section>
 
@@ -115,7 +116,7 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
                   </div>
                   <button onClick={onStartStudy}
                     className={`${CX.btnBase} ${CX.btnPrimary} h-11 px-4 text-sm w-full`}>
-                    Start learning
+                    {primaryActionLabel}
                     <Icon name="arrow" size={16} strokeWidth={2.2}/>
                   </button>
                 </div>
