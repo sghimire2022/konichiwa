@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon, ProgressRing, CX } from '@/components/ui/Shared';
 import { LEVEL_CURRICULUM } from '@/data/curriculum';
 import { JLPT_LEVELS, QUESTS } from '@/data/constants';
@@ -15,6 +16,7 @@ function todayLabel() {
 }
 
 export default function Home({ onStartStudy, onTab, level, setLevel, dailyReviewGoal, dailyReviewedCards }) {
+  const [isChangingLevel, setIsChangingLevel] = useState(false);
   const remainingCards = Math.max(dailyReviewGoal - dailyReviewedCards, 0);
   const reviewSummary = remainingCards > 0
     ? `${dailyReviewedCards} of ${dailyReviewGoal} cards reviewed today. ${remainingCards} left, about ${Math.ceil(remainingCards / 3)} minutes.`
@@ -88,28 +90,57 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
       {level && (
         <>
           <section className="px-[var(--pad-x)] pt-3">
-            <div className={`${CX.cardGlow} flex items-center gap-4`}>
-              <ProgressRing size={90} stroke={9} value={dailyReviewedCards} max={dailyReviewGoal}>
-                <div className="text-center leading-none">
-                  <div className="font-display font-bold text-[24px]">{dailyReviewedCards}</div>
-                  <div className="text-[10px] text-chalk-dim mt-1 tracking-widest">CARDS</div>
-                </div>
-              </ProgressRing>
+            <div className={CX.cardGlow}>
+              <div className="flex items-center gap-4">
+                <ProgressRing size={90} stroke={9} value={dailyReviewedCards} max={dailyReviewGoal}>
+                  <div className="text-center leading-none">
+                    <div className="font-display font-bold text-[24px]">{dailyReviewedCards}</div>
+                    <div className="text-[10px] text-chalk-dim mt-1 tracking-widest">CARDS</div>
+                  </div>
+                </ProgressRing>
 
-              <div className="flex-1 min-w-0">
-                <div className={`${CX.eyebrow} text-accent mb-1.5`}>TODAY</div>
-                <div className="text-[18px] font-semibold mb-1 leading-tight">
-                  {selectedLevel} vocabulary review
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className={`${CX.eyebrow} text-accent`}>TODAY · {level}</div>
+                    <button onClick={() => setIsChangingLevel(open => !open)}
+                      className="text-[12px] font-semibold text-accent px-2 py-1 rounded-lg bg-accent/[0.10] border-[0.5px] border-accent/30">
+                      Change
+                    </button>
+                  </div>
+                  <div className="text-[18px] font-semibold mb-1 leading-tight">
+                    {selectedLevel} vocabulary review
+                  </div>
+                  <div className="text-[13px] text-chalk-mute mb-3 leading-snug">
+                    {reviewSummary}
+                  </div>
+                  <button onClick={onStartStudy}
+                    className={`${CX.btnBase} ${CX.btnPrimary} h-11 px-4 text-sm w-full`}>
+                    Start learning
+                    <Icon name="arrow" size={16} strokeWidth={2.2}/>
+                  </button>
                 </div>
-                <div className="text-[13px] text-chalk-mute mb-3 leading-snug">
-                  {reviewSummary}
-                </div>
-                <button onClick={onStartStudy}
-                  className={`${CX.btnBase} ${CX.btnPrimary} h-11 px-4 text-sm w-full`}>
-                  Start learning
-                  <Icon name="arrow" size={16} strokeWidth={2.2}/>
-                </button>
               </div>
+
+              {isChangingLevel && (
+                <div className="mt-3 pt-3 border-t-[0.5px] border-border-1 grid grid-cols-5 gap-1.5">
+                  {levelOptions.map((item) => {
+                    const active = item.id === level;
+                    return (
+                      <button key={item.id} onClick={() => {
+                        setLevel(item.id);
+                        setIsChangingLevel(false);
+                      }}
+                        className={`h-10 rounded-lg flex items-center justify-center font-mono font-bold text-xs transition ${
+                          active
+                            ? 'border-[1.5px] border-accent bg-accent/[0.16] text-accent'
+                            : 'border-[0.5px] border-border-1 bg-surface-2 text-chalk'
+                        }`}>
+                        {item.id}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </section>
 
@@ -119,51 +150,51 @@ export default function Home({ onStartStudy, onTab, level, setLevel, dailyReview
             <Stat label="Kanji" value={kanjiCount}/>
           </section>
 
-      <section className="px-[var(--pad-x)] pt-4">
-        <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Practice</div>
-        <div className="grid grid-cols-1 gap-2.5">
-          <ActionRow
-            icon="cards"
-            title="Review vocabulary"
-            sub={`${vocabCount} words available for ${level}`}
-            onClick={onStartStudy}
-          />
-          <ActionRow
-            icon="brush"
-            title="Practice kanji"
-            sub="Stroke order, readings, and compounds"
-            onClick={() => onTab('kanji')}
-          />
-          <ActionRow
-            icon="exam"
-            title="Take a quick quiz"
-            sub="JLPT-style reading, grammar, and vocabulary"
-            onClick={() => onTab('exam')}
-          />
-        </div>
-      </section>
-
-      <section className="px-[var(--pad-x)] pt-4">
-        <div className={`${CX.card} px-4 py-3.5`}>
-          <div className="flex items-center justify-between mb-2.5">
-            <div className={CX.eyebrow}>Daily Plan</div>
-            <span className={CX.tag}>Free access</span>
-          </div>
-          {planItems.map((q, i) => (
-            <div key={q.id}
-              className={`flex items-center gap-3 py-2.5 ${i > 0 ? 'border-t-[0.5px] border-border-1' : ''}`}>
-              <div className={`${CX.questCheck} ${q.done ? 'bg-accent border-accent' : ''}`}>
-                {q.done && <Icon name="check" size={14} stroke="#0A0C18" strokeWidth={3}/>}
-              </div>
-              <div className={`flex-1 text-[14px] ${q.done ? 'text-chalk-dim line-through' : 'text-chalk'}`}>
-                {q.label}
-              </div>
+          <section className="px-[var(--pad-x)] pt-4">
+            <div className={`${CX.eyebrow} mb-2.5 pl-1`}>Practice</div>
+            <div className="grid grid-cols-1 gap-2.5">
+              <ActionRow
+                icon="cards"
+                title="Review vocabulary"
+                sub={`${vocabCount} words available for ${level}`}
+                onClick={onStartStudy}
+              />
+              <ActionRow
+                icon="brush"
+                title="Practice kanji"
+                sub="Stroke order, readings, and compounds"
+                onClick={() => onTab('kanji')}
+              />
+              <ActionRow
+                icon="exam"
+                title="Take a quick quiz"
+                sub="JLPT-style reading, grammar, and vocabulary"
+                onClick={() => onTab('exam')}
+              />
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <div className="h-6"/>
+          <section className="px-[var(--pad-x)] pt-4">
+            <div className={`${CX.card} px-4 py-3.5`}>
+              <div className="flex items-center justify-between mb-2.5">
+                <div className={CX.eyebrow}>Daily Plan</div>
+                <span className={CX.tag}>Free access</span>
+              </div>
+              {planItems.map((q, i) => (
+                <div key={q.id}
+                  className={`flex items-center gap-3 py-2.5 ${i > 0 ? 'border-t-[0.5px] border-border-1' : ''}`}>
+                  <div className={`${CX.questCheck} ${q.done ? 'bg-accent border-accent' : ''}`}>
+                    {q.done && <Icon name="check" size={14} stroke="#0A0C18" strokeWidth={3}/>}
+                  </div>
+                  <div className={`flex-1 text-[14px] ${q.done ? 'text-chalk-dim line-through' : 'text-chalk'}`}>
+                    {q.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="h-6"/>
         </>
       )}
     </div>
